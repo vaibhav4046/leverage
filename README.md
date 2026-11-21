@@ -1,22 +1,44 @@
-<p align="center">
-  <img src="docs/shots/banner.png" alt="Leverage. One frontier brain. An elastic workforce." width="100%">
-</p>
-
 <h1 align="center">Leverage</h1>
 
+<p align="center"><b>An MCP server that lets your best model hand small, test-verifiable coding tasks to cheaper local and free models, and only accepts the work when the repository's own tests pass.</b></p>
+
 <p align="center">
-  <a href="https://useleverage.vercel.app">Live site</a> · <a href="https://youtu.be/TQJ_neL7gFY">Demo film</a> · <a href="docs/TECHNICAL_REPORT.md">Technical report</a> · <a href="ARCHITECTURE.md">Architecture</a> · <a href="JUDGE_GUIDE.md">Judge guide</a>
+  <a href="https://github.com/vaibhav4046/leverage/actions/workflows/ci.yml"><img src="https://github.com/vaibhav4046/leverage/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI: verify"></a>
+  <a href="https://useleverage.vercel.app"><img src="https://img.shields.io/badge/live-useleverage.vercel.app-4ade80" alt="Live"></a>
+  <a href="https://youtu.be/TQJ_neL7gFY"><img src="https://img.shields.io/badge/demo-2%3A22-FF0000?logo=youtube&logoColor=white" alt="Demo film"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-625fff" alt="MIT"></a>
 </p>
 
 <p align="center">
-  <a href="https://useleverage.vercel.app"><img src="https://img.shields.io/badge/Live-useleverage.vercel.app-4ade80?style=for-the-badge" alt="Live"></a>
-  <a href="https://youtu.be/TQJ_neL7gFY"><img src="https://img.shields.io/badge/Demo-2%3A22-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="Demo film"></a>
-  <a href="https://github.com/vaibhav4046/leverage/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/vaibhav4046/leverage/ci.yml?branch=master&style=for-the-badge&label=verify" alt="CI"></a>
-  <a href="tests/invariants.test.ts"><img src="https://img.shields.io/badge/Tests-95%20passing-4ade80?style=for-the-badge" alt="95 tests"></a>
-  <a href="demo/canonical-run.json"><img src="https://img.shields.io/badge/Paid%20inference-%240.00-4ade80?style=for-the-badge" alt="Paid inference $0.00"></a>
-  <a href="docs/ROCKETRIDE_FINDINGS.md"><img src="https://img.shields.io/badge/RocketRide-staging%20verified-85a6e9?style=for-the-badge" alt="RocketRide staging verified"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-625fff?style=for-the-badge" alt="MIT"></a>
+  <a href="https://useleverage.vercel.app"><img src="docs/assets/live-home.png" alt="The live Leverage homepage, showing a recorded mission: 4/4 tasks verified, 3 handoffs, $0.00 paid inference" width="100%"></a>
+  <br><sub>The live site, <a href="https://useleverage.vercel.app">useleverage.vercel.app</a> (captured 21 Nov 2026, 1440x900).</sub>
 </p>
+
+<p align="center">
+  <a href="https://useleverage.vercel.app">Live site</a> · <a href="https://youtu.be/TQJ_neL7gFY">Demo film</a> · <a href="docs/TECHNICAL_REPORT.md">Technical report</a> · <a href="ARCHITECTURE.md">Architecture</a>
+</p>
+
+### What this demonstrates
+
+- **A tool-calling MCP server over stdio and Streamable HTTP** ([`mcp/`](mcp/)): five tools (`leverage_run`, `leverage_status`, `leverage_cancel`, `leverage_proof`, `leverage_models`) that turn one host-model request into an asynchronous, multi-worker mission behind a Next.js REST API ([`src/app/api/v1`](src/app/api/v1)).
+- **An agent scheduler with hard policy and verification gates** ([`src/core`](src/core)): a model-written task graph is compiled and validated (cycles, path escapes, untestable tasks rejected), each task is auctioned across Ollama / free-pool / agent-CLI workers with budget and privacy filters applied *before* scoring, and a task only completes when `node --test` / `npm test` / `vitest` exits 0.
+- **Failure handling as a first-class path**: a 429, timeout, malformed output or red test checkpoints what the worker understood and resumes the task on a replacement; the budget governor reserves spend atomically so concurrent workers cannot overspend. These invariants are unit-tested in [`tests/invariants.test.ts`](tests/invariants.test.ts), and full recorded runs are committed in [`demo/`](demo/).
+
+```mermaid
+flowchart TD
+  Host["Host model<br/>Claude Code / Codex / Cursor"] -->|"MCP stdio or HTTP"| MCP["mcp/<br/>server.ts · http-server.ts · tools.ts"]
+  UI["Mission Control UI<br/>src/app"] --> API
+  MCP -->|"REST"| API["src/app/api/v1<br/>missions · models · live"]
+  API --> Missions["src/server<br/>missions.ts · planner.ts"]
+  Missions --> Compiler["src/core/compiler.ts + dag.ts<br/>validated task graph"]
+  Compiler --> Scheduler["src/core/scheduler.ts"]
+  Scheduler --> Auction["auction.ts · policy.ts · budget.ts"]
+  Auction --> Providers["src/providers<br/>ollama · pool · agent-cli · host"]
+  Scheduler --> RR["src/rocketride/executor.ts<br/>RocketRide pipelines"]
+  Scheduler --> Verify["src/core/verify.ts<br/>repo's own tests"]
+  Scheduler --> Handoff["checkpoint.ts<br/>handoff to replacement"]
+  Missions --> DB["src/db<br/>memory or Supabase"]
+```
 
 **The intelligence resource manager under the model you already pay for.** Your best model keeps the strategy. Leverage is the MCP server underneath it: five tools that recruit local, free and subscription models, give each one the smallest job it can verify, execute cloud-class workers as RocketRide pipelines, and refuse to call anything done until the repository's own tests say so. When a worker fails, its understanding is checkpointed and handed to a replacement, so the work continues instead of restarting.
 
