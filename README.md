@@ -194,11 +194,11 @@ When the budget is zero, zero means zero. The policy filter runs before scoring,
 ## Verify it yourself
 
 ```bash
-npm run verify              # typecheck, lint, 95 tests (invariants, pool guards, planner, verification, process control), production build
+npm run verify              # typecheck, lint, 97 vitest tests across 5 files (invariants, pool guards, planner, verification, process control), production build
 npm run verify:rocketride   # real inference through a real pipeline, real credit delta
 ```
 
-CI runs the same commands on every push. The site was audited at 40 viewport and console combinations (all clean) and with axe on 12 pages (0 violations).
+CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the same four steps on every push to `master` and every pull request. `npm run verify:rocketride`, `npm run mission` and the pool need keys or a local model; the unit tests and build need none. A one-off layout and axe accessibility pass was done by hand before submission (see the [technical report](docs/TECHNICAL_REPORT.md)); its script is not committed, so treat those numbers as a point-in-time check.
 
 ## RocketRide, as it actually behaves
 
