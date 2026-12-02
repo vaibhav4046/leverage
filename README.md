@@ -9,6 +9,8 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-625fff" alt="MIT"></a>
 </p>
 
+> 🏆 **Winner - RocketRide x SCU Buildathon.**
+
 <p align="center">
   <a href="https://useleverage.vercel.app"><img src="docs/assets/live-home.png" alt="The live Leverage homepage, showing a recorded mission: 4/4 tasks verified, 3 handoffs, $0.00 paid inference" width="100%"></a>
   <br><sub>The live site, <a href="https://useleverage.vercel.app">useleverage.vercel.app</a> (captured 21 Nov 2026, 1440x900).</sub>
