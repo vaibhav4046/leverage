@@ -9,8 +9,6 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-625fff" alt="MIT"></a>
 </p>
 
-> 🏆 **Winner - RocketRide x SCU Buildathon.**
-
 <p align="center">
   <a href="https://useleverage.vercel.app"><img src="docs/assets/live-home.png" alt="The live Leverage homepage, showing a recorded mission: 4/4 tasks verified, 3 handoffs, $0.00 paid inference" width="100%"></a>
   <br><sub>The live site, <a href="https://useleverage.vercel.app">useleverage.vercel.app</a> (captured 21 Nov 2026, 1440x900).</sub>
@@ -20,7 +18,28 @@
   <a href="https://useleverage.vercel.app">Live site</a> · <a href="https://youtu.be/TQJ_neL7gFY">Demo film</a> · <a href="docs/TECHNICAL_REPORT.md">Technical report</a> · <a href="ARCHITECTURE.md">Architecture</a>
 </p>
 
-### What this demonstrates
+## Quick install
+
+```bash
+git clone https://github.com/vaibhav4046/leverage && cd leverage
+npm install
+cp .env.example .env.local          # LEVERAGE_DEV_AUTH=1 is preset so a local checkout can run missions
+npm run dev                         # Mission Control at http://localhost:3000
+```
+
+You need at least one source of intelligence. In order of least setup:
+
+| Source | Setup | Key needed |
+|---|---|---|
+| **Your agent CLI** | already installed and logged in (`claude`, `codex`, `gemini`, `opencode`) | none |
+| **Your MCP host seat** | run Leverage as an MCP server inside Claude Code / Codex / Cursor | none |
+| **Ollama** | `ollama pull qwen2.5-coder:3b` | none |
+| **Any OpenAI-compatible endpoint** | set `OMNIROUTE_BASE_URL` | yours |
+| **The hosted pool** | your deployment's `/api/v1/pool` with `POOL_UPSTREAMS`, `POOL_KEY_*`, `POOL_MODELS`, `POOL_ACCESS_TOKEN` (see `.env.example`); `node scripts/pool-sweep.mjs` tells you which models actually answer | free-tier keys work |
+
+A RocketRide key is optional on your machine: with `ROCKETRIDE_APIKEY` set, cloud-class workers run as RocketRide pipelines; without it they are called directly and the mission log says so.
+
+## What this demonstrates
 
 - **A tool-calling MCP server over stdio and Streamable HTTP** ([`mcp/`](mcp/)): five tools (`leverage_run`, `leverage_status`, `leverage_cancel`, `leverage_proof`, `leverage_models`) that turn one host-model request into an asynchronous, multi-worker mission behind a Next.js REST API ([`src/app/api/v1`](src/app/api/v1)).
 - **An agent scheduler with hard policy and verification gates** ([`src/core`](src/core)): a model-written task graph is compiled and validated (cycles, path escapes, untestable tasks rejected), each task is auctioned across Ollama / free-pool / agent-CLI workers with budget and privacy filters applied *before* scoring, and a task only completes when `node --test` / `npm test` / `vitest` exits 0.
@@ -77,27 +96,6 @@ flowchart TD
 | **Proof-carrying work** | Every completion carries the checks that ran, the files changed, a patch hash, quality as the pass rate of what actually ran, and the real spend. |
 | **Lives where you work** | Five MCP tools over stdio for Claude Code, Codex and Cursor, and over Streamable HTTP for chat connectors. |
 | **Runs on RocketRide** | Cloud-class workers execute as `webhook → llm_openai_api → response` pipelines on staging, through a token-gated pool. Credits are read from billing before and after. |
-
-## Quick install
-
-```bash
-git clone https://github.com/vaibhav4046/leverage && cd leverage
-npm install
-cp .env.example .env.local          # LEVERAGE_DEV_AUTH=1 is preset so a local checkout can run missions
-npm run dev                         # Mission Control at http://localhost:3000
-```
-
-You need at least one source of intelligence. In order of least setup:
-
-| Source | Setup | Key needed |
-|---|---|---|
-| **Your agent CLI** | already installed and logged in (`claude`, `codex`, `gemini`, `opencode`) | none |
-| **Your MCP host seat** | run Leverage as an MCP server inside Claude Code / Codex / Cursor | none |
-| **Ollama** | `ollama pull qwen2.5-coder:3b` | none |
-| **Any OpenAI-compatible endpoint** | set `OMNIROUTE_BASE_URL` | yours |
-| **The hosted pool** | your deployment's `/api/v1/pool` with `POOL_UPSTREAMS`, `POOL_KEY_*`, `POOL_MODELS`, `POOL_ACCESS_TOKEN` (see `.env.example`); `node scripts/pool-sweep.mjs` tells you which models actually answer | free-tier keys work |
-
-A RocketRide key is optional on your machine: with `ROCKETRIDE_APIKEY` set, cloud-class workers run as RocketRide pipelines; without it they are called directly and the mission log says so.
 
 ## Getting started
 
@@ -211,7 +209,7 @@ The published docs disagree with the running engine in three places, and one wir
 | | |
 |---|---|
 | [docs/TECHNICAL_REPORT.md](docs/TECHNICAL_REPORT.md) | The harness, the recorded missions, verification, evaluation |
-| [docs/history/JUDGE_GUIDE.md](docs/history/JUDGE_GUIDE.md) | Three minutes, in order |
+| [docs/history/JUDGE_GUIDE.md](docs/history/JUDGE_GUIDE.md) | The three-minute walkthrough written for buildathon judges |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | The four layers and why they are separate |
 | [SECURITY.md](SECURITY.md) | Threat model, secrets, tenancy, prompt injection |
 | [BENCHMARKS.md](BENCHMARKS.md) | Methodology, and what the numbers do not mean |
@@ -229,9 +227,9 @@ npm install && npm run verify
 
 A change to scheduling, verification, policy or the proof pack comes with a test. Failures stay loud. No number without a source. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Built for the RocketRide x SCU Buildathon
+## Background
 
-Solo, by [Vaibhav Lalwani](https://github.com/vaibhav4046), September 2026. Questions and showcase in the [RocketRide Discord](https://discord.gg/PMXrtenMsY).
+Winner of the RocketRide x SCU Buildathon. Built solo by [Vaibhav Lalwani](https://github.com/vaibhav4046), September 2026. Questions and showcase in the [RocketRide Discord](https://discord.gg/PMXrtenMsY).
 
 ## Licence
 
