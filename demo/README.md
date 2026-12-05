@@ -46,7 +46,7 @@ discarded — and paid spend is `$0.00` every time, because that part is not sto
 ## About the 429
 
 **The rate limit in the canonical run is injected, and it is labelled INJECTED
-everywhere** — in the event message itself, in the UI, in BENCHMARKS.md, in JUDGE_GUIDE.md
+everywhere** — in the event message itself, in the UI, in BENCHMARKS.md, in docs/history/JUDGE_GUIDE.md
 and in the film's narration.
 
 Recovery is the claim. A demo that waits for a real provider to fail on camera is

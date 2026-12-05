@@ -186,7 +186,7 @@ between them.
 
 Stated plainly rather than implied:
 
-- Privy and Supabase are not wired — see BLOCKERS_REQUIRING_HUMAN.md.
+- Privy and Supabase are not wired — see docs/history/BLOCKERS_REQUIRING_HUMAN.md.
 - Multi-process crash recovery persists completed missions but does not resume an
   interrupted one.
 - Model tournaments and the approval workflow are specified in the domain types but the

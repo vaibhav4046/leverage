@@ -8,7 +8,7 @@ make it a security product whether it wants to be or not.
 ## Immediate disclosure
 
 **The RocketRide key used to build this was pasted into a chat transcript and must be
-rotated.** It is recorded in [BLOCKERS_REQUIRING_HUMAN.md](BLOCKERS_REQUIRING_HUMAN.md).
+rotated.** It is recorded in [docs/history/BLOCKERS_REQUIRING_HUMAN.md](docs/history/BLOCKERS_REQUIRING_HUMAN.md).
 `pnpm exec rocketride login` regenerates it into `.env.local` without anyone handling the
 literal value.
 

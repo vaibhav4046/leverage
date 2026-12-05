@@ -94,8 +94,8 @@ export function LandingFooter({ missions }: { missions: FooterMission[] }) {
         ['/docs', 'Docs'],
         ['/docs/mcp', 'MCP server'],
         ['#faq', 'FAQ'],
-        [`${REPO}/blob/main/JUDGE_GUIDE.md`, 'Judge guide', true],
-        [`${REPO}/blob/main/BENCHMARKS.md`, 'Methodology', true],
+        [`${REPO}/blob/HEAD/docs/history/JUDGE_GUIDE.md`, 'Judge guide', true],
+        [`${REPO}/blob/HEAD/BENCHMARKS.md`, 'Methodology', true],
       ],
     ],
     [
@@ -109,9 +109,9 @@ export function LandingFooter({ missions }: { missions: FooterMission[] }) {
       'Source',
       [
         [REPO, 'GitHub', true],
-        [`${REPO}/blob/main/LICENSE`, 'MIT licence', true],
-        [`${REPO}/blob/main/docs/ROCKETRIDE_FINDINGS.md`, 'RocketRide findings', true],
-        [`${REPO}/blob/main/SECURITY.md`, 'Security', true],
+        [`${REPO}/blob/HEAD/LICENSE`, 'MIT licence', true],
+        [`${REPO}/blob/HEAD/docs/ROCKETRIDE_FINDINGS.md`, 'RocketRide findings', true],
+        [`${REPO}/blob/HEAD/SECURITY.md`, 'Security', true],
       ],
     ],
   ];

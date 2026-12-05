@@ -24,7 +24,7 @@ import { getRepository } from '../db';
  *
  * Durable multi-instance persistence for *in-flight* missions is still a genuine gap
  * — the live scheduler state lives in this process — and is recorded in
- * BLOCKERS_REQUIRING_HUMAN.md rather than papered over.
+ * docs/history/BLOCKERS_REQUIRING_HUMAN.md rather than papered over.
  */
 
 const STATE_DIR = path.resolve('.leverage-state');

@@ -113,7 +113,7 @@ free cloud calls         3
 
 The one derived number, "estimated frontier-equivalent cost", is labelled *estimated*
 everywhere it appears and prices only the tokens actually observed. Methodology and its
-limits are in [BENCHMARKS.md](BENCHMARKS.md).
+limits are in [BENCHMARKS.md](../../BENCHMARKS.md).
 
 Try to break it: set a `$0` budget and watch a paid model appear in the auction drawer
 struck out with `Zero-Dollar Mode: hard budget $0.00 blocks all paid routes`. Policy runs
@@ -213,7 +213,7 @@ Credit consumption is read from `billing.getCreditBalance`, so the cost-per-run 
 measured. When that API cannot answer, the UI shows `unavailable` rather than a guess.
 
 Three things in the RocketRide docs are wrong and cost real time to discover; they are
-written up in [docs/ROCKETRIDE_FINDINGS.md](docs/ROCKETRIDE_FINDINGS.md).
+written up in [docs/ROCKETRIDE_FINDINGS.md](../ROCKETRIDE_FINDINGS.md).
 
 ---
 

@@ -10,7 +10,7 @@ import type { NextRequest } from 'next/server';
  * and a suggestion box.
  *
  * No Privy app credentials exist in this environment (see
- * BLOCKERS_REQUIRING_HUMAN.md), so a dev identity is used instead. It is gated
+ * docs/history/BLOCKERS_REQUIRING_HUMAN.md), so a dev identity is used instead. It is gated
  * behind an explicit env flag and **refuses to run in production** — a deployment
  * that forgets to configure Privy fails loudly at the first authenticated request
  * instead of quietly serving everyone the same workspace.

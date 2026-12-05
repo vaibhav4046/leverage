@@ -7,7 +7,7 @@ import { isSafeMissionId, isSafeWorkspaceId, type MissionRepository } from './ty
  * Postgres repository, over the schema in `supabase/migrations/`.
  *
  * ⚠ Never executed against a live database. There is no Supabase project in this
- * environment (see BLOCKERS_REQUIRING_HUMAN.md), so this code type-checks, matches
+ * environment (see docs/history/BLOCKERS_REQUIRING_HUMAN.md), so this code type-checks, matches
  * the committed migrations column for column, and has never had a row pass through
  * it. Treat the first run as a first run. The filesystem repository is what produced
  * every recorded run on the site.
