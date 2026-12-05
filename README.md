@@ -211,7 +211,7 @@ The published docs disagree with the running engine in three places, and one wir
 | | |
 |---|---|
 | [docs/TECHNICAL_REPORT.md](docs/TECHNICAL_REPORT.md) | The harness, the recorded missions, verification, evaluation |
-| [JUDGE_GUIDE.md](JUDGE_GUIDE.md) | Three minutes, in order |
+| [docs/history/JUDGE_GUIDE.md](docs/history/JUDGE_GUIDE.md) | Three minutes, in order |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | The four layers and why they are separate |
 | [SECURITY.md](SECURITY.md) | Threat model, secrets, tenancy, prompt injection |
 | [BENCHMARKS.md](BENCHMARKS.md) | Methodology, and what the numbers do not mean |

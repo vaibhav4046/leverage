@@ -1,7 +1,7 @@
 # Execution ledger
 
 State, evidence, test. Anything marked NOT BUILT is genuinely not built — see
-[BLOCKERS_REQUIRING_HUMAN.md](../BLOCKERS_REQUIRING_HUMAN.md).
+[docs/history/BLOCKERS_REQUIRING_HUMAN.md](history/BLOCKERS_REQUIRING_HUMAN.md).
 
 | Feature | State | Evidence | Test |
 |---|---|---|---|
