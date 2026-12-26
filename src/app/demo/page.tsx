@@ -168,8 +168,7 @@ export default async function DemoPage() {
                 </div>
                 <pre className="mono mt-3 overflow-x-auto text-[12px] leading-relaxed text-[var(--color-mist)]">
 {`npm run fixture:reset:arcade
-npm run mission -- --arcade
-cd benchmark/arcade && npm test`}
+npm run mission -- --arcade     # prints the scratch folder that holds src/ and the test result`}
                 </pre>
                 <p className="mt-3 max-w-[52rem] text-[13px] leading-relaxed text-[var(--color-ash)]">
                   It will not reproduce identically. Small models on free routes are stochastic,
