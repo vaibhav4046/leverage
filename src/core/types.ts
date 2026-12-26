@@ -39,6 +39,8 @@ export interface RepositoryRef {
   /** Absolute path to the working copy the mission operates on. */
   root: string;
   label: string;
+  /** The user's repository, set once `root` has moved to a scratch copy of it. */
+  sourceRoot?: string;
 }
 
 export interface MissionSpec {

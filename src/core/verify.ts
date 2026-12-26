@@ -10,6 +10,7 @@ import type {
 import { isCommandAllowed } from './policy';
 import { safeJoin } from './context';
 import { killTree } from './kill-tree';
+import { minimalEnv } from './scratch';
 
 /**
  * Verification engine.
@@ -229,7 +230,8 @@ export function execArgv(
       cwd,
       shell: false,
       windowsHide: true,
-      env: { ...process.env, NO_COLOR: '1', CI: '1' },
+      // Tests can be written by a model. They never see this process's keys.
+      env: minimalEnv(),
     });
 
     let stdout = '';

@@ -8,7 +8,7 @@ import { buildCheckpoint, contextReduction, renderCheckpoint } from '../src/core
 import { ReputationStore } from '../src/core/reputation';
 import { redactText, redactObject, MissionEventLog } from '../src/core/events';
 import { parseWorkerOutput, InvalidWorkerOutputError } from '../src/core/worker-output';
-import { computeQualityScore, runVerification } from '../src/core/verify';
+import { computeQualityScore, execArgv, runVerification } from '../src/core/verify';
 import { createMissionState, snapshotMission } from '../src/core/mission';
 import { MissionScheduler } from '../src/core/scheduler';
 import type { ProviderRegistry } from '../src/providers/registry';
@@ -449,6 +449,17 @@ describe('security boundaries', () => {
     expect(safeJoin('/repo', '/etc/passwd')).toBeNull();
     expect(safeJoin('/repo', 'src/ok.js')).not.toBeNull();
   });
+
+  it('gives a verification command none of this process\'s secrets', async () => {
+    process.env.LEVERAGE_PLANTED_KEY = 'planted';
+    try {
+      const script = 'console.log(process.env.LEVERAGE_PLANTED_KEY || "absent")';
+      const result = await execArgv(['node', '-e', script], os.tmpdir(), 30_000);
+      expect(result.stdout.trim()).toBe('absent');
+    } finally {
+      delete process.env.LEVERAGE_PLANTED_KEY;
+    }
+  }, 30_000);
 
   it('only allows commands on the verification allowlist', () => {
     expect(isCommandAllowed(['node', '--test'])).toBe(true);
@@ -922,6 +933,26 @@ describe('scheduler: an empty gate fails and a blown budget stops the hiring', (
     expect(state.proofs).toHaveLength(0);
     const check = state.events.all().find((e) => e.type === 'proof.check');
     expect(check?.message).toMatch(/no repository root/);
+  });
+
+  it('writes model output to a scratch copy, never into the repository', async () => {
+    const repo = await fs.mkdtemp(path.join(os.tmpdir(), 'lvr-source-'));
+    const { state, scheduler } = stubScheduler({
+      spec: { repository: { root: repo, label: 'source' } },
+      model: model('ollama:local', 'local'),
+      estimateUsd: 0,
+      response: {},
+    });
+    state.tasks[0].verification.checks = [
+      { id: 'exists-t', label: 'src/t.js exists', kind: 'file-exists', path: 'src/t.js', weight: 1 },
+    ];
+    await scheduler.run();
+
+    const scratch = state.spec.repository!.root;
+    expect(state.status).toBe('COMPLETED');
+    expect(scratch).not.toBe(repo);
+    await expect(fs.stat(path.join(repo, 'src/t.js'))).rejects.toThrow();
+    await expect(fs.readFile(path.join(scratch, 'src/t.js'), 'utf8')).resolves.toContain('export const a = 1;');
   });
 
   it('fails the task and stops hiring when a bill overshoots the hard budget', async () => {

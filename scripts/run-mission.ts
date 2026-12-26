@@ -186,7 +186,9 @@ async function main() {
 
   console.log('\n  FINAL SUITE');
   const { execArgv } = await import('../src/core/verify');
-  const suite = await execArgv(['npm', 'test'], REPO, 120_000);
+  const workDir = state.spec.repository?.root ?? REPO;
+  console.log(`  output is in ${workDir} (${REPO} is not modified)`);
+  const suite = await execArgv(['npm', 'test'], workDir, 120_000);
   const summary = suite.stdout.match(/# (pass|fail) \d+/g) ?? [];
   console.log(`  exit ${suite.code}  ${summary.join('  ')}`);
 

@@ -20,6 +20,7 @@ import { MissionEventLog } from './events';
 import { assertTransition, isBlocked, isSettled, readyTasks, validateDag } from './dag';
 import { runAuction } from './auction';
 import { compileContext, safeJoin } from './context';
+import { createScratchCopy } from './scratch';
 import { computeQualityScore, runVerification, unverifiable, wholeSuiteCheck } from './verify';
 import { buildCheckpoint, contextReduction, renderCheckpoint } from './checkpoint';
 import { ReputationStore } from './reputation';
@@ -169,6 +170,17 @@ export class MissionScheduler {
     return this.cancelled;
   }
 
+  /** Move the mission to a scratch copy before any worker is hired. Safe to call again. */
+  private async isolateRepository(): Promise<void> {
+    const repo = this.state.spec.repository;
+    if (!repo || repo.sourceRoot) return;
+    const root = await createScratchCopy(repo.root);
+    this.state.spec.repository = { ...repo, root, sourceRoot: repo.root };
+    this.state.events.emit('worker.progress', `Writing to a scratch copy: ${root}. ${repo.root} is not modified.`, {
+      data: { scratchRoot: root },
+    });
+  }
+
   /** Run the mission to completion. Resolves when nothing further can be scheduled. */
   async run(): Promise<MissionState> {
     const { state } = this;
@@ -186,6 +198,7 @@ export class MissionScheduler {
       },
     });
 
+    await this.isolateRepository();
     await this.deps.registry.sweep(true);
 
     const running = new Set<Promise<void>>();

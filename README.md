@@ -124,6 +124,8 @@ npm run mission                     # the benchmark mission, for real, on the bu
 npm run mission -- --repo=/abs/path/to/your/repo --goal="make test/ pass"   # your repository, planned by a model
 ```
 
+A mission does not write into your repository. Workers write to a scratch copy in the system temp folder, and the checks run there. The mission log names the folder. Review the files, then copy back the ones you want.
+
 Five tools: `leverage_run`, `leverage_status`, `leverage_cancel`, `leverage_proof`, `leverage_models`. `leverage_run` returns a mission id immediately, because a mission takes minutes and a synchronous MCP call held open that long would be unusable.
 
 ## The evidence
@@ -143,7 +145,7 @@ Reproduce the first one:
 ```bash
 npm run fixture:reset
 npm run mission -- --inject-429 --out=demo/canonical-run.json
-cd benchmark/forge-app && node --test      # 17 tests, 29 assertions
+# The CLI prints the scratch folder, runs the 17 tests there and prints the exit code.
 ```
 
 ### Mission Control
@@ -162,8 +164,7 @@ cd benchmark/forge-app && node --test      # 17 tests, 29 assertions
 
 ```bash
 npm run fixture:reset:arcade
-npm run mission -- --arcade
-cd benchmark/arcade && npm test
+npm run mission -- --arcade     # prints the scratch folder that holds src/ and the test result
 ```
 
 ## How it is put together
@@ -194,7 +195,7 @@ When the budget is zero, zero means zero. The policy filter runs before scoring,
 ## Verify it yourself
 
 ```bash
-npm run verify              # typecheck, lint, 97 vitest tests across 5 files (invariants, pool guards, planner, verification, process control), production build
+npm run verify              # typecheck, lint, 99 vitest tests across 5 files (invariants, pool guards, planner, verification, process control), production build
 npm run verify:rocketride   # real inference through a real pipeline, real credit delta
 ```
 

@@ -29,7 +29,7 @@ Reproduce:
 ```bash
 npm run fixture:reset
 npm run mission -- --inject-429 --out=demo/canonical-run.json
-cd benchmark/forge-app && node --test      # the suite the mission had to satisfy
+# The CLI prints the scratch folder, runs the suite there and prints the exit code.
 ```
 
 ---

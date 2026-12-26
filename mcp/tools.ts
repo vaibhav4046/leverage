@@ -25,8 +25,9 @@ export const TOOLS = [
         repositoryRoot: {
           type: 'string',
           description:
-            'Absolute path to the repository the mission should work in, on the machine running ' +
-            'this MCP server. Omit to run the bundled benchmark fixture.',
+            'Absolute path to the repository for the mission, on the machine running this MCP ' +
+            'server. Workers write to a scratch copy, not to this folder. Omit to run the bundled ' +
+            'benchmark fixture.',
           minLength: 2,
           maxLength: 1024,
         },
@@ -205,6 +206,8 @@ export async function dispatch(name: string, args: Record<string, unknown>): Pro
         checksPassed: `${checks.filter((c) => c.status === 'pass').length}/${checks.length}`,
         failedWorkers,
         filesChanged: [...new Set(m.proofs.flatMap((p) => p.filesChanged))],
+        // The files are in a scratch copy, so the caller needs its path to review them.
+        outputRoot: (m.events ?? []).find((e) => e.data?.scratchRoot)?.data?.scratchRoot,
         quality: m.proofs.map((p) => ({ taskId: p.taskId, score: p.qualityScore.total })),
         paidSpendUsd: m.usage.paidSpendUsd,
         estimatedFrontierEquivalentUsd: m.usage.estimatedFrontierEquivalentUsd,
@@ -238,7 +241,7 @@ interface MissionShape {
     failureType?: string;
     resumedFromCheckpointId?: string;
   }[];
-  events?: { type: string; taskId?: string; message: string; data?: { status?: string } }[];
+  events?: { type: string; taskId?: string; message: string; data?: { status?: string; scratchRoot?: string } }[];
   checkpoints: { taskId: string; reason: string; reductionPct: number }[];
   proofs: {
     taskId?: string;

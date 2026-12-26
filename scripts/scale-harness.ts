@@ -373,6 +373,9 @@ async function run(repoRoot: string): Promise<number> {
   const startedAt = Date.now();
   if (!dagError) await scheduler.run();
   const elapsedMs = Date.now() - startedAt;
+  // The scheduler worked in a scratch copy. main() removes only the source directory.
+  const scratch = state.spec.repository?.root;
+  if (scratch && scratch !== repoRoot) await fs.rm(scratch, { recursive: true, force: true });
 
   const events = state.events.all();
   const audit = auditLog(events, tasks, WORKERS, paidModel.key);

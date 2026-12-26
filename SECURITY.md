@@ -23,7 +23,7 @@ literal value.
 | A worker writing outside its scope | Two gates: traversal stripped at plan-parse, and a scope check at write time | `compiler.ts`, `scheduler.ts` |
 | Path traversal | `safeJoin` resolves and refuses anything escaping the repository root | `src/core/context.ts` |
 | Command injection | argv arrays with `shell: false`, plus a command allowlist | `src/core/verify.ts`, `policy.ts` |
-| Model-written code executed by verification | Not isolated. Allowlisted binary, no shell, hard timeout, output cap. The child runs as the invoking user with that user's environment and network; see Prompt injection below | `src/core/verify.ts` |
+| Model-written code executed by verification | Not sandboxed. Allowlisted binary, no shell, hard timeout, output cap. The child gets a minimal environment and works in a scratch copy. It still runs as the invoking user, with that user's files and network; see Prompt injection below | `src/core/verify.ts`, `src/core/scratch.ts` |
 | Budget exhaustion / denial of wallet | Atomic reserve-before-spend; hard budgets enforced outside the model | `src/core/budget.ts` |
 | Cross-tenant access | Workspace resolved from the verified identity, never from the URL | `src/server/missions.ts` |
 | Mission-id enumeration | A mission in another workspace returns 404, not 403 | `api/v1/missions/[missionId]` |
@@ -90,11 +90,17 @@ runs it.
 
 **Verification executes model-written code.** A task passes when `node --test` says so,
 and `node --test` imports the `src/*.js` the model just wrote. That child process runs
-with the same operating-system privileges as the developer running Leverage, inherits
-the Leverage process environment (`env: { ...process.env }`), and has no network
-restriction. Code injected into a worker's output can open a socket, read files and send
-them somewhere during the test run. The limits that do exist are in `src/core/verify.ts`
-and `src/core/policy.ts`:
+with the same operating-system privileges as the developer running Leverage and has no
+network restriction. Code injected into a worker's output can open a socket, read files
+by absolute path and send them somewhere during the test run. The limits that do exist
+are in `src/core/scratch.ts`, `src/core/verify.ts` and `src/core/policy.ts`:
+
+- The child does not inherit the Leverage process environment. It gets `PATH`, the
+  system and temp-folder variables, and an empty home folder. A test that needs another
+  variable fails.
+- Workers write to a copy of the repository in the system temp folder, and checks run
+  there. `.git` is not copied. The top-level `node_modules` is a link to the original,
+  so code in a test run can still change installed packages.
 
 - The binary must be on the allowlist: `node npm npx pnpm tsc vitest eslint git`. On the
   committed benchmark plans (`src/server/fixture-plan.ts`, `src/server/arcade-plan.ts`)
@@ -113,7 +119,7 @@ and `src/core/policy.ts`:
 
 None of that is a sandbox. Until verification runs in an isolated environment, run
 missions only against repositories you would run `npm test` in yourself, on a machine
-whose environment you are willing to hand to that test suite.
+whose files you are willing to expose to that test suite.
 
 ---
 
@@ -123,11 +129,12 @@ Model-written code is executed, because verification is the product. Bounds:
 
 - Only allowlisted binaries: `node npm npx pnpm tsc vitest eslint git`.
 - argv arrays, `shell: false`. Mission text is never concatenated into a command line.
-- Working directory pinned to the mission repository.
+- Working directory pinned to a scratch copy of the mission repository.
+- Minimal environment: the child does not inherit keys from the Leverage process.
 - Hard timeout with `SIGKILL`, and output capped so a runaway cannot exhaust memory.
-- Not bounded: the child process runs as the user who started Leverage, inherits that
-  process's environment, and can reach the network. The allowlist limits which binary
-  starts, not what it does once it is running. See Prompt injection above.
+- Not bounded: the child process runs as the user who started Leverage and can read that
+  user's files and reach the network. The allowlist limits which binary starts, not
+  what it does once it is running. See Prompt injection above.
 
 The capability probe (`scripts/benchmark-models.ts`) imports model-written code in-process
 via a `data:` URL. That is benchmark-only, runs against a fixed tiny prompt and never

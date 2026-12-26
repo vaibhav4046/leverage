@@ -10,5 +10,7 @@ npm run fixture:reset:greeter
 npm run mission -- --repo=benchmark/greeter --goal="Implement src/ so the whole test suite in test/ passes. Do not modify any file under test/. Budget: $0."
 ```
 
+The workers write to a scratch copy, and the CLI prints its path. This folder is not modified.
+
 The tests are the specification. `src/` is gitignored so the fixture fails on a
 clean checkout, exactly like the other two.

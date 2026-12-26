@@ -194,7 +194,9 @@ export async function POST(req: NextRequest) {
         clearInterval(heartbeat);
         unsubscribe();
         live.running = false;
-        await fs.rm(work, { recursive: true, force: true }).catch(() => {});
+        for (const dir of [work, state.spec.repository?.root ?? work]) {
+          await fs.rm(dir, { recursive: true, force: true }).catch(() => {});
+        }
         try {
           controller.close();
         } catch {
